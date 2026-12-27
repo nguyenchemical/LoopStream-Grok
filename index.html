@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#e11d48" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LoopStream" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <title>LoopStream</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <img src="logo-header.png" alt="LoopStream" class="logo" id="headerLogo" />
+      <h1 class="app-title">LoopStream</h1>
+      <button id="btnTheme" class="icon-btn" title="Chuyển giao diện" aria-label="Theme">
+        <span class="icon-sun">☀️</span>
+        <span class="icon-moon">🌙</span>
+      </button>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- URL Input -->
+      <section class="card input-card">
+        <label for="videoUrl" class="label">Dán link video (.mp4 / .webm / YouTube)</label>
+        <div class="input-row">
+          <input type="url" id="videoUrl" placeholder="https://... hoặc YouTube URL" autocomplete="off" spellcheck="false" />
+          <button id="btnLoad" class="btn primary">Phát</button>
+        </div>
+        <div class="options-row">
+          <label class="checkbox">
+            <input type="checkbox" id="optLoop" checked />
+            <span>Tự động vòng lặp</span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="optMute" />
+            <span>Tắt tiếng</span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="optProxy" />
+            <span>Proxy / Đổi IP (Worker)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Player -->
+      <section class="card player-card">
+        <div class="player-wrap" id="playerWrap">
+          <video id="videoPlayer" playsinline webkit-playsinline controls></video>
+          <div id="ytContainer" class="yt-container hidden"></div>
+          <div id="placeholder" class="placeholder">
+            <div class="placeholder-icon">▶</div>
+            <p>Dán link và nhấn Phát</p>
+          </div>
+        </div>
+        <div class="player-controls">
+          <button id="btnPlayPause" class="btn" disabled>▶️ Phát</button>
+          <button id="btnFullscreen" class="btn" disabled>⛶ Full</button>
+          <button id="btnStop" class="btn danger" disabled>⏹ Dừng</button>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section class="card stats-card">
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-value" id="loopCount">0</div>
+            <div class="stat-label">Vòng lặp (24h)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="currentStatus">Sẵn sàng</div>
+            <div class="stat-label">Trạng thái</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="sessionLoops">0</div>
+            <div class="stat-label">Phiên hiện tại</div>
+          </div>
+        </div>
+        <p class="hint">Bộ đếm 24h tự reset khi dán link mới. Mỗi lần video kết thúc & lặp lại = +1 vòng.</p>
+      </section>
+
+      <!-- Log -->
+      <section class="card log-card">
+        <div class="log-header">
+          <h2>Nhật ký hoạt động</h2>
+          <button id="btnClearLog" class="btn small">Xóa log</button>
+        </div>
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Sự kiện</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="logBody">
+              <tr class="empty-row"><td colspan="3">Chưa có hoạt động</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Worker note -->
+      <section class="card info-card">
+        <h2>Cloudflare Worker / Proxy (Đổi IP)</h2>
+        <p>Worker đã gắn sẵn. Mỗi vòng lặp tạo request mới qua Worker để tận dụng edge IP khác nhau.</p>
+        <input type="url" id="workerUrl" placeholder="https://grok-loopstream.note39657.workers.dev" />
+        <p class="small">
+          • Chỉ hiệu quả với link <strong>.mp4 / .webm</strong> trực tiếp.<br>
+          • YouTube không proxy được (signed URL + bảo vệ).<br>
+          • Free plan: ~100.000 requests/ngày. Mỗi lần phát / seek / vòng lặp ≈ 1 request.
+        </p>
+        <details>
+          <summary>Xem code Worker (hoặc mở file cloudflare-worker.js)</summary>
+          <pre id="workerCode"></pre>
+        </details>
+        <p class="small" style="margin-top:8px">
+          File riêng để deploy lên Cloudflare: <strong>cloudflare-worker.js</strong>
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>LoopStream PWA · GitHub Pages ready</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
